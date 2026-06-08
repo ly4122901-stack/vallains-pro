@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALLAINS - نتائج الفحص</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: #050505; color: #f5f5f7; min-height: 100vh; }
+        .header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #D4AF37, #F5DEB3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 4px; }
+        .nav { display: flex; gap: 15px; }
+        .nav a { color: #a1a1aa; text-decoration: none; padding: 8px 16px; border-radius: 8px; }
+        .nav a:hover { color: #D4AF37; }
+        
+        .main { max-width: 1100px; margin: 0 auto; padding: 30px; }
+        
+        .scan-header { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 20px; padding: 25px 30px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .scan-title { font-size: 24px; font-weight: 700; }
+        .scan-title span { color: #D4AF37; }
+        .scan-meta { display: flex; gap: 20px; color: #71717a; font-size: 14px; }
+        .badge { padding: 6px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+        .badge-danger { background: rgba(220, 38, 38, 0.15); color: #fca5a5; }
+        
+        .section { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; margin-bottom: 20px; }
+        .section h3 { color: #D4AF37; font-size: 18px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 12px; padding: 15px; }
+        .item-label { color: #71717a; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+        .item-value { color: #f5f5f7; font-size: 15px; direction: ltr; text-align: left; }
+        
+        .list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .list span { background: rgba(212, 175, 55, 0.1); color: #D4AF37; padding: 8px 15px; border-radius: 10px; font-size: 13px; }
+        
+        .port-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+        .port-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 15px; text-align: center; }
+        .port-num { font-size: 22px; font-weight: 700; color: #D4AF37; }
+        .port-service { font-size: 12px; color: #71717a; margin-top: 5px; }
+        
+        .vuln-item { background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2); border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+        .vuln-item h4 { color: #fca5a5; font-size: 15px; margin-bottom: 8px; }
+        .vuln-item p { color: #71717a; font-size: 13px; }
+        
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .summary-item { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; text-align: center; }
+        .summary-num { font-size: 32px; font-weight: 800; color: #D4AF37; }
+        .summary-label { color: #71717a; font-size: 13px; margin-top: 5px; }
+        
+        .back-btn { display: inline-block; background: rgba(212, 175, 55, 0.1); color: #D4AF37; border: 1px solid rgba(212, 175, 55, 0.2); padding: 12px 24px; border-radius: 10px; text-decoration: none; margin-bottom: 20px; transition: all 0.3s; }
+        .back-btn:hover { background: rgba(212, 175, 55, 0.2); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">VALLAINS</div>
+        <nav class="nav">
+            <a href="/dashboard">الرئيسية</a>
+            <a href="/scanner">الفاحص</a>
+            <a href="/history">السجل</a>
+        </nav>
+    </header>
+    
+    <main class="main">
+        <a href="/history" class="back-btn">← العودة للسجل</a>
+        
+        <div class="scan-header">
+            <div>
+                <div class="scan-title">🔍 <span>{{ scan.target }}</span></div>
+                <div class="scan-meta">
+                    <span>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    <span>{{ scan.scan_type }}</span>
+                </div>
+            </div>
+            <span class="badge badge-{{ 'success' if scan.status == 'completed' else 'danger' }}">
+                {{ scan.status }}
+            </span>
+        </div>
+        
+        {% if results %}
+        
+        {% if results.summary %}
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-num">{{ results.ports|length if results.ports else 0 }}</div>
+                <div class="summary-label">منفذ مفتوح</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-num">{{ results.subdomains|length if results.subdomains is iterable and results.subdomains is not string else 0 }}</div>
+                <div class="summary-label">subdomain</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-num">{{ results.vulnerabilities|length if results.vulnerabilities else 0 }}</div>
+                <div class="summary-label">ثغرة</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-num">{{ results.dnsbl_listed if results.dnsbl_listed is defined else 0 }}</div>
+                <div class="summary-label">DNSBL</div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.dns %}
+        <div class="section">
+            <h3>📡 DNS Resolution</h3>
+            <div class="grid">
+                <div class="item"><div class="item-label">Target</div><div class="item-value">{{ results.dns.hostname or scan.target }}</div></div>
+                <div class="item"><div class="item-label">IP Address</div><div class="item-value">{{ results.dns.ip or '-' }}</div></div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.geoip %}
+        <div class="section">
+            <h3>🌍 GeoIP</h3>
+            <div class="grid">
+                <div class="item"><div class="item-label">Country</div><div class="item-value">{{ results.geoip.country or '-' }}</div></div>
+                <div class="item"><div class="item-label">City</div><div class="item-value">{{ results.geoip.city or '-' }}</div></div>
+                <div class="item"><div class="item-label">ISP</div><div class="item-value">{{ results.geoip.isp or '-' }}</div></div>
+                <div class="item"><div class="item-label">Hosting</div><div class="item-value">{{ 'Yes' if results.geoip.hosting else 'No' }}</div></div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.whois and not results.whois.error %}
+        <div class="section">
+            <h3>📋 WHOIS</h3>
+            <div class="grid">
+                <div class="item"><div class="item-label">Domain</div><div class="item-value">{{ results.whois.domain or '-' }}</div></div>
+                <div class="item"><div class="item-label">Registrar</div><div class="item-value">{{ results.whois.registrar or '-' }}</div></div>
+                <div class="item"><div class="item-label">Created</div><div class="item-value">{{ results.whois.creation_date or '-' }}</div></div>
+                <div class="item"><div class="item-label">Expires</div><div class="item-value">{{ results.whois.expiration_date or '-' }}</div></div>
+            </div>
+            {% if results.whois.name_servers %}
+            <div style="margin-top: 15px;"><div class="item-label">Name Servers</div><div class="list">
+                {% for ns in results.whois.name_servers %}
+                <span>{{ ns }}</span>
+                {% endfor %}
+            </div></div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if results.ssl and not results.ssl.error %}
+        <div class="section">
+            <h3>🔒 SSL Certificate</h3>
+            <div class="grid">
+                <div class="item"><div class="item-label">Subject</div><div class="item-value">{{ results.ssl.subject_cn or '-' }}</div></div>
+                <div class="item"><div class="item-label">Issuer</div><div class="item-value">{{ results.ssl.issuer_cn or '-' }}</div></div>
+                <div class="item"><div class="item-label">Valid Until</div><div class="item-value">{{ results.ssl.valid_until[:10] if results.ssl.valid_until else '-' }}</div></div>
+                <div class="item"><div class="item-label">Days Left</div><div class="item-value">{{ results.ssl.days_remaining }} يوم</div></div>
+                <div class="item"><div class="item-label">TLS</div><div class="item-value">{{ results.ssl.tls_version or '-' }}</div></div>
+                <div class="item"><div class="item-label">Cipher</div><div class="item-value">{{ results.ssl.cipher or '-' }}</div></div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.subdomains and results.subdomains is iterable and results.subdomains is not string %}
+        <div class="section">
+            <h3>🌐 Subdomains ({{ results.subdomains|length }})</h3>
+            <div class="list">
+                {% for sub in results.subdomains[:50] %}
+                <span>{{ sub }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.ports %}
+        <div class="section">
+            <h3>🚪 Open Ports ({{ results.ports|length }})</h3>
+            <div class="port-grid">
+                {% for p in results.ports %}
+                <div class="port-item">
+                    <div class="port-num">{{ p.port }}</div>
+                    <div class="port-service">{{ p.service }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.vulnerabilities %}
+        <div class="section">
+            <h3>🔴 Vulnerabilities ({{ results.vulnerabilities|length }})</h3>
+            {% for v in results.vulnerabilities %}
+            <div class="vuln-item">
+                <h4>{{ v.name }}</h4>
+                <p>{{ v.path }} - Severity: {{ v.severity }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% if results.security_headers %}
+        <div class="section">
+            <h3>🛡️ Security Headers</h3>
+            <div class="grid">
+                {% for header, value in results.security_headers.items() %}
+                {% if header != 'error' %}
+                <div class="item">
+                    <div class="item-label">{{ header }}</div>
+                    <div class="item-value">{{ value if value != '❌ غير موجود' else 'Missing' }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if results.email_security %}
+        <div class="section">
+            <h3>📧 Email Security</h3>
+            <div class="grid">
+                <div class="item"><div class="item-label">SPF</div><div class="item-value">{{ results.email_security.spf or 'Not Found' }}</div></div>
+                <div class="item"><div class="item-label">DMARC</div><div class="item-value">{{ results.email_security.dmarc or 'Not Found' }}</div></div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="section">
+            <p style="color: #71717a; text-align: center; padding: 40px;">لا توجد نتائج متاحة</p>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

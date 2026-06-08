@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALLAINS - سجل الفحوصات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: #050505; color: #f5f5f7; min-height: 100vh; }
+        .header { background: rgba(10, 10, 12, 0.95); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #D4AF37, #F5DEB3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 4px; }
+        .nav { display: flex; gap: 15px; }
+        .nav a { color: #a1a1aa; text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .nav a:hover, .nav a.active { background: rgba(212, 175, 55, 0.1); color: #D4AF37; }
+        
+        .main { max-width: 1000px; margin: 0 auto; padding: 30px; }
+        h1 { font-size: 28px; margin-bottom: 30px; }
+        h1 span { color: #D4AF37; }
+        
+        .scans-list { display: flex; flex-direction: column; gap: 15px; }
+        .scan-item { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 20px; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+        .scan-item:hover { border-color: rgba(212, 175, 55, 0.2); }
+        .scan-info { flex: 1; }
+        .scan-target { font-size: 18px; font-weight: 600; margin-bottom: 5px; direction: ltr; }
+        .scan-meta { display: flex; gap: 20px; color: #71717a; font-size: 13px; }
+        .scan-actions { display: flex; gap: 10px; }
+        .btn { padding: 10px 20px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.3s; }
+        .btn-view { background: rgba(212, 175, 55, 0.1); color: #D4AF37; border: 1px solid rgba(212, 175, 55, 0.2); }
+        .btn-view:hover { background: rgba(212, 175, 55, 0.2); }
+        .btn-delete { background: rgba(220, 38, 38, 0.1); color: #fca5a5; border: 1px solid rgba(220, 38, 38, 0.2); cursor: pointer; border: none; font-family: 'Cairo', sans-serif; }
+        .btn-delete:hover { background: rgba(220, 38, 38, 0.2); }
+        
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+        .badge-danger { background: rgba(220, 38, 38, 0.15); color: #fca5a5; }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 30px; }
+        .pagination a { padding: 10px 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; color: #a1a1aa; text-decoration: none; }
+        .pagination a:hover { border-color: #D4AF37; color: #D4AF37; }
+        
+        .empty { text-align: center; padding: 60px; color: #71717a; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">VALLAINS</div>
+        <nav class="nav">
+            <a href="/dashboard">الرئيسية</a>
+            <a href="/scanner">الفاحص</a>
+            <a href="/history" class="active">السجل</a>
+            <a href="/logout">خروج</a>
+        </nav>
+    </header>
+    
+    <main class="main">
+        <h1>📜 <span>سجل الفحوصات</span></h1>
+        
+        {% if scans.items %}
+        <div class="scans-list">
+            {% for scan in scans.items %}
+            <div class="scan-item">
+                <div class="scan-info">
+                    <div class="scan-target">{{ scan.target }}</div>
+                    <div class="scan-meta">
+                        <span>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span>{{ scan.scan_type }}</span>
+                    </div>
+                </div>
+                <div class="scan-actions">
+                    <span class="badge badge-{{ 'success' if scan.status == 'completed' else ('danger' if scan.status == 'failed' else 'warning') }}">
+                        {{ scan.status }}
+                    </span>
+                    <a href="/scan/{{ scan.id }}" class="btn btn-view">عرض النتائج</a>
+                    <button onclick="deleteScan({{ scan.id }})" class="btn btn-delete">حذف</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if scans.pages > 1 %}
+        <div class="pagination">
+            {% if scans.has_prev %}
+            <a href="/history?page={{ scans.prev_num }}">السابق</a>
+            {% endif %}
+            {% for p in range(1, scans.pages + 1) %}
+            <a href="/history?page={{ p }}">{{ p }}</a>
+            {% endfor %}
+            {% if scans.has_next %}
+            <a href="/history?page={{ scans.next_num }}">التالي</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty">
+            <p style="font-size: 48px; margin-bottom: 15px;">📭</p>
+            <p>لا توجد فحوصات سابقة</p>
+        </div>
+        {% endif %}
+    </main>
+    
+    <script>
+        async function deleteScan(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا الفحص؟')) return;
+            
+            try {
+                const resp = await fetch(`/api/scan/delete/${id}`, { method: 'DELETE' });
+                const data = await resp.json();
+                if (data.success) {
+                    location.reload();
+                }
+            } catch (e) {
+                alert('خطأ في الحذف');
+            }
+        }
+    </script>
+</body>
+</html>

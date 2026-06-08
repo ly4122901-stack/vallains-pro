@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALLAINS - الفاحص المتقدم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: #050505; color: #f5f5f7; min-height: 100vh; }
+        
+        .header {
+            background: rgba(10, 10, 12, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #D4AF37, #F5DEB3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 4px; }
+        .nav { display: flex; gap: 15px; }
+        .nav a { color: #a1a1aa; text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: all 0.3s; }
+        .nav a:hover, .nav a.active { background: rgba(212, 175, 55, 0.1); color: #D4AF37; }
+        
+        .main { max-width: 1000px; margin: 0 auto; padding: 30px; }
+        
+        h1 { font-size: 28px; margin-bottom: 30px; text-align: center; }
+        h1 span { color: #D4AF37; }
+        
+        .scan-section { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 20px; padding: 30px; margin-bottom: 30px; }
+        
+        .input-group { display: flex; gap: 15px; margin-bottom: 20px; }
+        .scan-input { flex: 1; background: #0a0a0c; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px 20px; color: #f5f5f7; font-size: 16px; font-family: 'Cairo', sans-serif; direction: ltr; }
+        .scan-input:focus { outline: none; border-color: #D4AF37; }
+        
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        
+        .btn { padding: 15px 25px; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Cairo', sans-serif; transition: all 0.3s; }
+        
+        .btn-full { background: linear-gradient(135deg, #DC2626, #991B1B); color: white; flex: 1; }
+        .btn-full:hover { box-shadow: 0 10px 30px rgba(220, 38, 38, 0.3); transform: translateY(-2px); }
+        
+        .btn-dns { background: linear-gradient(135deg, #0891B2, #0E7490); color: white; }
+        .btn-whois { background: linear-gradient(135deg, #7C3AED, #6D28D9); color: white; }
+        .btn-ssl { background: linear-gradient(135deg, #059669, #047857); color: white; }
+        .btn-ports { background: linear-gradient(135deg, #EA580C, #C2410C); color: white; }
+        .btn-vulns { background: linear-gradient(135deg, #DC2626, #B91C1C); color: white; }
+        
+        .btn:hover { transform: translateY(-2px); }
+        
+        .results { background: linear-gradient(145deg, #111114, #18181d); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 30px; display: none; }
+        .results.show { display: block; }
+        
+        .section { margin-bottom: 25px; }
+        .section h3 { color: #D4AF37; font-size: 16px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+        
+        .item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 12px 15px; }
+        .item-label { color: #71717a; font-size: 11px; text-transform: uppercase; margin-bottom: 5px; }
+        .item-value { color: #f5f5f7; font-size: 14px; direction: ltr; text-align: left; }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+        .badge-danger { background: rgba(220, 38, 38, 0.15); color: #fca5a5; }
+        .badge-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-info { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+        
+        .list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .list span { background: rgba(212, 175, 55, 0.1); color: #D4AF37; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+        
+        .port-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+        .port-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 8px; padding: 10px; text-align: center; }
+        .port-num { font-size: 18px; font-weight: 700; color: #D4AF37; }
+        .port-service { font-size: 11px; color: #71717a; }
+        
+        .vuln-item { background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2); border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+        .vuln-item h4 { color: #fca5a5; margin-bottom: 5px; }
+        .vuln-item p { color: #71717a; font-size: 12px; }
+        
+        .loader { display: none; position: fixed; inset: 0; background: rgba(5, 5, 5, 0.95); z-index: 1000; align-items: center; justify-content: center; }
+        .loader.active { display: flex; }
+        .spinner { width: 60px; height: 60px; border: 3px solid rgba(212, 175, 55, 0.2); border-top-color: #D4AF37; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-text { color: #f5f5f7; font-size: 18px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">VALLAINS</div>
+        <nav class="nav">
+            <a href="/dashboard">الرئيسية</a>
+            <a href="/scanner" class="active">الفاحص</a>
+            <a href="/history">السجل</a>
+            <a href="/logout">خروج</a>
+        </nav>
+    </header>
+    
+    <main class="main">
+        <h1>🔍 الفاحص <span>المتقدم</span></h1>
+        
+        <div class="scan-section">
+            <div class="input-group">
+                <input type="text" id="target" class="scan-input" placeholder="example.com">
+            </div>
+            <div class="btn-group">
+                <button onclick="scanAll()" class="btn btn-full">🔴 فحص شامل</button>
+            </div>
+            <div class="btn-group" style="margin-top: 15px;">
+                <button onclick="scanType('dns')" class="btn btn-dns">📡 DNS</button>
+                <button onclick="scanType('whois')" class="btn btn-whois">📋 WHOIS</button>
+                <button onclick="scanType('ssl')" class="btn btn-ssl">🔒 SSL</button>
+                <button onclick="scanType('ports')" class="btn btn-ports">🚪 المنافذ</button>
+                <button onclick="scanType('vulns')" class="btn btn-vulns">🔴 الثغرات</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results"></div>
+    </main>
+    
+    <div class="loader" id="loader">
+        <div style="text-align: center;">
+            <div class="spinner"></div>
+            <div class="loader-text">جاري الفحص...</div>
+        </div>
+    </div>
+    
+    <script>
+        async function doScan(type) {
+            const target = document.getElementById('target').value.trim();
+            if (!target) { alert('الرجاء إدخال هدف'); return; }
+            
+            document.getElementById('loader').classList.add('active');
+            
+            try {
+                const resp = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target, type })
+                });
+                
+                const data = await resp.json();
+                
+                if (data.success) {
+                    displayResults(data.results);
+                } else {
+                    alert('خطأ: ' + (data.error || 'فشل'));
+                }
+            } catch (e) {
+                alert('خطأ في الاتصال');
+            } finally {
+                document.getElementById('loader').classList.remove('active');
+            }
+        }
+        
+        function scanAll() { doScan('comprehensive'); }
+        function scanType(t) { doScan(t); }
+        
+        function displayResults(r) {
+            const div = document.getElementById('results');
+            div.classList.add('show');
+            
+            let html = '';
+            
+            // DNS
+            if (r.dns) {
+                html += `<div class="section"><h3>📡 DNS Resolution</h3><div class="grid">`;
+                html += `<div class="item"><div class="item-label">Target</div><div class="item-value">${r.dns.hostname || r.target}</div></div>`;
+                html += `<div class="item"><div class="item-label">IP Address</div><div class="item-value">${r.dns.ip || 'N/A'}</div></div>`;
+                html += `</div></div>`;
+            }
+            
+            // GeoIP
+            if (r.geoip) {
+                html += `<div class="section"><h3>🌍 GeoIP Location</h3><div class="grid">`;
+                html += `<div class="item"><div class="item-label">Country</div><div class="item-value">${r.geoip.country || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">City</div><div class="item-value">${r.geoip.city || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">ISP</div><div class="item-value">${r.geoip.isp || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Organization</div><div class="item-value">${r.geoip.org || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Hosting</div><div class="item-value">${r.geoip.hosting ? '<span class="badge badge-warning">Yes</span>' : '<span class="badge badge-success">No</span>'}</div></div>`;
+                html += `</div></div>`;
+            }
+            
+            // DNS Records
+            if (r.dns_records) {
+                html += `<div class="section"><h3>📋 DNS Records</h3><div class="grid">`;
+                for (const [type, records] of Object.entries(r.dns_records)) {
+                    if (records && records.length > 0) {
+                        html += `<div class="item"><div class="item-label">${type}</div><div class="list">`;
+                        records.forEach(r => { html += `<span>${r}</span>`; });
+                        html += `</div></div>`;
+                    }
+                }
+                html += `</div></div>`;
+            }
+            
+            // WHOIS
+            if (r.whois && !r.whois.error) {
+                html += `<div class="section"><h3>📋 WHOIS Info</h3><div class="grid">`;
+                html += `<div class="item"><div class="item-label">Domain</div><div class="item-value">${r.whois.domain || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Registrar</div><div class="item-value">${r.whois.registrar || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Created</div><div class="item-value">${r.whois.creation_date || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Expires</div><div class="item-value">${r.whois.expiration_date || '-'}</div></div>`;
+                if (r.whois.name_servers && r.whois.name_servers.length > 0) {
+                    html += `<div class="item" style="grid-column: span 2;"><div class="item-label">Name Servers</div><div class="list">`;
+                    r.whois.name_servers.forEach(ns => { html += `<span>${ns}</span>`; });
+                    html += `</div></div>`;
+                }
+                html += `</div></div>`;
+            }
+            
+            // SSL
+            if (r.ssl && !r.ssl.error) {
+                html += `<div class="section"><h3>🔒 SSL Certificate</h3><div class="grid">`;
+                html += `<div class="item"><div class="item-label">Subject</div><div class="item-value">${r.ssl.subject_cn || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Issuer</div><div class="item-value">${r.ssl.issuer_cn || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Valid Until</div><div class="item-value">${r.ssl.valid_until ? new Date(r.ssl.valid_until).toLocaleDateString('ar-EG') : '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Days Left</div><div class="item-value">${r.ssl.days_remaining !== undefined ? r.ssl.days_remaining + ' يوم' : '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">TLS Version</div><div class="item-value">${r.ssl.tls_version || '-'}</div></div>`;
+                html += `<div class="item"><div class="item-label">Cipher</div><div class="item-value">${r.ssl.cipher || '-'}</div></div>`;
+                if (r.ssl.is_expired) html += `<div class="item"><div class="item-label">Status</div><div class="item-value"><span class="badge badge-danger">منتهية!</span></div></div>`;
+                html += `</div></div>`;
+            }
+            
+            // Subdomains
+            if (r.subdomains && r.subdomains.length > 0) {
+                html += `<div class="section"><h3>🌐 Subdomains (${r.subdomains.length})</h3><div class="list">`;
+                r.subdomains.forEach(sub => { html += `<span>${sub}</span>`; });
+                html += `</div></div>`;
+            }
+            
+            // Ports
+            if (r.ports && r.ports.length > 0) {
+                html += `<div class="section"><h3>🚪 Open Ports (${r.ports.length})</h3><div class="port-grid">`;
+                r.ports.forEach(p => { html += `<div class="port-item"><div class="port-num">${p.port}</div><div class="port-service">${p.service}</div></div>`; });
+                html += `</div></div>`;
+            }
+            
+            // Vulnerabilities
+            if (r.vulnerabilities && r.vulnerabilities.length > 0) {
+                html += `<div class="section"><h3>🔴 Vulnerabilities (${r.vulnerabilities.length})</h3>`;
+                r.vulnerabilities.forEach(v => {
+                    const sevClass = v.severity === 'critical' ? 'badge-danger' : (v.severity === 'high' ? 'badge-warning' : 'badge-info');
+                    html += `<div class="vuln-item"><h4><span class="badge ${sevClass}">${v.severity}</span> ${v.name}</h4><p>${v.path}</p></div>`;
+                });
+                html += `</div>`;
+            } else if (r.vulns_count !== undefined) {
+                html += `<div class="section"><h3>🔴 Vulnerabilities</h3><p style="color: #6ee7b7;">✅ لا توجد ثغرات مكتشفة</p></div>`;
+            }
+            
+            // Security Headers
+            if (r.security_headers) {
+                html += `<div class="section"><h3>🛡️ Security Headers</h3><div class="grid">`;
+                for (const [header, value] of Object.entries(r.security_headers)) {
+                    if (header !== 'error' && header !== 'server') {
+                        const isSet = value !== '❌ غير موجود' && value !== 'غير معروف';
+                        html += `<div class="item"><div class="item-label">${header}</div><div class="item-value">${isSet ? '<span class="badge badge-success">✓</span> ' + value : '<span class="badge badge-danger">✗</span> Missing'}</div></div>`;
+                    }
+                }
+                html += `</div></div>`;
+            }
+            
+            // Email Security
+            if (r.email_security) {
+                html += `<div class="section"><h3>📧 Email Security</h3><div class="grid">`;
+                html += `<div class="item"><div class="item-label">SPF</div><div class="item-value">${r.email_security.spf !== '❌ غير موجود' ? '<span class="badge badge-success">✓</span>' : '<span class="badge badge-danger">✗</span>'} ${r.email_security.spf}</div></div>`;
+                html += `<div class="item"><div class="item-label">DMARC</div><div class="item-value">${r.email_security.dmarc !== '❌ غير موجود' ? '<span class="badge badge-success">✓</span>' : '<span class="badge badge-danger">✗</span>'} ${r.email_security.dmarc}</div></div>`;
+                html += `</div></div>`;
+            }
+            
+            // DNSBL
+            if (r.dnsbl) {
+                html += `<div class="section"><h3>⛔ DNS Blacklist</h3>`;
+                html += r.dnsbl_listed > 0 ? `<p style="color: #fca5a5;">⚠️ مدرج في ${r.dnsbl_listed} قائمة سوداء</p>` : `<p style="color: #6ee7b7;">✅ نظيف - غير مدرج في أي قائمة</p>`;
+                html += `</div>`;
+            }
+            
+            div.innerHTML = html;
+            div.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
